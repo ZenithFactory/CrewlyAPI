@@ -1,0 +1,40 @@
+version: "3.8"
+services:
+  api:
+    build:
+      context: ./CrewlyAPI
+      dockerfile: Dockerfile
+    container_name: crewly-api-PLACE_HERE_ENV_MODE
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:PLACE_HERE_PORT:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=PLACE_HERE_ASPNETCORE_ENVIRONMENT
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - FIREBASE_CREDENTIALS=${FIREBASE_CREDENTIALS}
+    volumes:
+      - ./CrewlyAPI/Public:/app/Public
+      - ./CrewlyAPI/Logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - dev-net
+  
+  redis:
+    image: redis:alpine
+    container_name: crewly-redis-PLACE_HERE_ENV_MODE
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 5
+    networks:
+      - dev-net
+
+networks:
+  dev-net:
+    external: true
+    name: dev-net
